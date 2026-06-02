@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Kuki Popper</title>
+<style>
+  /* Existing styles for canvas */
+  canvas {
+    border: 5px solid grey; /* Adds a border around the video element */
+    border-radius: 10px; /* Rounds the corners */
+    display: block;
+    margin: 0 auto;
+    background: #eee;
+  }
+
+  /* Additional styles provided */
+  @font-face {
+    font-family: 'quicksand';
+    src: url('quicksand.ttf') format('truetype');
+  }
+  .newButton button {
+    font-family: 'quicksand', sans-serif;
+    border: none;
+    border-radius: 4px;
+    background-color: #008cff;
+  }
+  .newButton button:hover {
+    transform: scale(1.05);
+  }
+  .FSButton button {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    font-family: 'quicksand', sans-serif;
+    border: none;
+    border-radius: 4px;
+    background-color: #008cff;
+  }
+  .FSButton button:hover {
+    transform: scale(1.05);
+  }
+  h3 {
+    text-align: center;
+    color: white;
+    font-family: 'quicksand', sans-serif;
+  }  
+  h1 {
+    text-align: center;
+    color: white;
+    font-family: 'quicksand', sans-serif;
+  }
+</style>
+</head>
+<body style="background-color:black">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Home Screen.html'">
+    Back
+  </button>
+</div>
+<h1>Kuki Popper</h1>
+<canvas id="canvas" width="800" height="600"></canvas>
+<br>
+<div class="FSButton">
+  <button type="button" onclick="window.location.href='Kuki Popper.html'">
+    Restart
+  </button>
+</div>
+<h1>-- KUKI POPPER --</h1>
+<h3>Kuki Popper is a playable where you can pop those Front Kuki like a bubber wrap!</h3>
+<br>
+<h3>After popping, You can make the Kuki fly away!</h3>
+<br>
+<br>
+<br>
+<br>
+<br>
+<h3>This playable is powered By JS (JavaScript) programming language</h3>
+
+<script>
+const A = document.getElementById('canvas');
+const B = A.getContext('2d');
+
+const C = [];
+const D = [];
+const E = 12; // number of bubbles horizontally
+const F = 8;  // number of bubbles vertically
+const G = 30; // radius
+const H = (A.width - 2 * G) / (E - 1);
+const I = (A.height - 2 * G) / (F - 1);
+
+const J1 = new Image();
+const J2 = new Image();
+
+let K = 0;
+
+J1.src = 'KuUnpopped.png';
+J2.src = 'KuPopped.png';
+
+J1.onload = J2.onload = () => {
+  K++;
+  if (K === 2) {
+    M();
+    N();
+  }
+};
+
+function M() {
+  for (let x1 = 0; x1 < F; x1++) {
+    for (let y1 = 0; y1 < E; y1++) {
+      C.push({
+        a: y1 * H + G,
+        b: x1 * I + G,
+        c: G,
+        d: false,
+        e: null,
+        f: false,
+        g: null,
+        h: Math.random() * Math.PI * 2,
+        i: -2 - Math.random() * 2
+      });
+    }
+  }
+}
+
+function N() {
+  B.clearRect(0, 0, A.width, A.height);
+  C.forEach(K1 => {
+    const L = K1.d ? J2 : J1;
+    B.drawImage(
+      L,
+      K1.a - K1.c,
+      K1.b - K1.c,
+      K1.c * 2,
+      K1.c * 2
+    );
+  });
+  D.forEach(M1 => {
+    B.beginPath();
+    B.arc(M1.x, M1.y, M1.s, 0, Math.PI * 2);
+    B.fillStyle = `rgba(0, 85, 153, ${M1.a})`;
+    B.fill();
+  });
+  Q();
+  R();
+}
+
+function R() {
+  const S = Date.now();
+
+  // Animate explosions
+  for (let T = D.length - 1; T >= 0; T--) {
+    const U = D[T];
+    U.s += 2;
+    U.a -= 0.02;
+    if (U.a <= 0) {
+      D.splice(T, 1);
+    }
+  }
+
+  // Animate bubbles
+  for (let V of C) {
+    if (V.d && !V.f) {
+      if (S - V.e >= 2000) {
+        V.f = true;
+        V.j = S;
+      }
+    }
+    if (V.f) {
+      const W = (S - V.j) / 1000;
+      const X = Math.sin(W * 3 + V.h) * 2;
+      V.b += V.i;
+      V.a += X;
+    }
+  }
+
+  Q();
+  requestAnimationFrame(R);
+}
+
+function Q() {
+  B.clearRect(0, 0, A.width, A.height);
+  C.forEach(K2 => {
+    const L1 = K2.d ? J2 : J1;
+    B.drawImage(
+      L1,
+      K2.a - K2.c,
+      K2.b - K2.c,
+      K2.c * 2,
+      K2.c * 2
+    );
+  });
+  D.forEach(M2 => {
+    B.beginPath();
+    B.arc(M2.x, M2.y, M2.s, 0, Math.PI * 2);
+    B.fillStyle = `rgba(0, 85, 153, ${M2.a})`;
+    B.fill();
+  });
+}
+
+A.addEventListener('click', (X1) => {
+  if (K < 2) return;
+  const Y = A.getBoundingClientRect();
+  const Z = X1.clientX - Y.left;
+  const aa = X1.clientY - Y.top;
+
+  for (let ab of C) {
+    if (!ab.d) {
+      const ac = Z - ab.a;
+      const ad = aa - ab.b;
+      if (ac * ac + ad * ad <= ab.c * ab.c) {
+        ab.d = true;
+        ab.e = Date.now();
+        D.push({
+          x: ab.a,
+          y: ab.b,
+          s: 0,
+          a: 1
+        });
+        break;
+      }
+    }
+  }
+});
+
+if (K === 2) {
+  requestAnimationFrame(R);
+}
+</script>
+</body>
+</html>

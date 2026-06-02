@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Kuki Pit</title>
+<style>
+  /* Existing styles for canvas */
+  canvas {
+    border: 5px solid grey; /* Adds a border around the video element */
+    border-radius: 10px; /* Rounds the corners */
+    display: block;
+    margin: 0 auto;
+    background: #eee;
+  }
+
+  /* Additional styles provided */
+  @font-face {
+    font-family: 'quicksand';
+    src: url('quicksand.ttf') format('truetype');
+  }
+  .newButton button {
+    font-family: 'quicksand', sans-serif;
+    border: none;
+    border-radius: 4px;
+    background-color: #008cff;
+  }
+  .newButton button:hover {
+    transform: scale(1.05);
+  }
+  .FSButton button {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    font-family: 'quicksand', sans-serif;
+    border: none;
+    border-radius: 4px;
+    background-color: #008cff;
+  }
+  .FSButton button:hover {
+    transform: scale(1.05);
+  }
+  h3 {
+    text-align: center;
+    color: white;
+    font-family: 'quicksand', sans-serif;
+  }  
+  h1 {
+    text-align: center;
+    color: white;
+    font-family: 'quicksand', sans-serif;
+  }
+</style>
+</head>
+<body style="background-color:black">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Home Screen.html'">
+    Back
+  </button>
+</div>
+<h1>Kuki Pit</h1>
+<canvas id="canvas" width="800" height="600"></canvas>
+<script>
+const A1 = document.getElementById('canvas');
+const B1 = A1.getContext('2d');
+
+const C1 = 'FrontKu.png';
+const D1 = 'NormKu.png';
+const E1 = 'GreenKu.png';
+
+const F1 = 150; // number of falling objects
+
+let G1 = new Image();
+let H1 = new Image();
+let I1 = new Image();
+
+const J1 = [];
+
+let K1 = {
+  x: 0,
+  y: 0,
+  isDown: false,
+  dragObj: null,
+  offsetX: 0,
+  offsetY: 0
+};
+
+// Load textures
+G1.src = C1;
+H1.src = D1;
+I1.src = E1;
+
+const L1 = { loaded: 0 };
+
+class M1 {
+  constructor(_x, _y, _r, _tex) {
+    this.a = _x;
+    this.b = _y;
+    this.c = _r;
+    this.vx = (Math.random() - 0.5) * 4;
+    this.vy = Math.random() * 2;
+    this.angle = Math.random() * Math.PI * 2;
+    this.rotSpeed = (Math.random() - 0.5) * 0.1;
+    this.dragged = false;
+    this.texture = _tex;
+  }
+  update() {
+    if (!this.dragged) {
+      this.vy += 0.2; // gravity
+      this.a += this.vx;
+      this.b += this.vy;
+      // bounce on floor
+      if (this.b + this.c > A1.height) {
+        this.b = A1.height - this.c;
+        this.vy *= -0.6;
+        this.vx *= 0.9;
+      }
+      // bounce on walls
+      if (this.a + this.c > A1.width) {
+        this.a = A1.width - this.c;
+        this.vx *= -1;
+      } else if (this.a - this.c < 0) {
+        this.a = this.c;
+        this.vx *= -1;
+      }
+      // collide with others
+      for (let N of J1) {
+        if (N !== this) {
+          const dx = N.a - this.a;
+          const dy = N.b - this.b;
+          const dist = Math.hypot(dx, dy);
+          const minD = this.c + N.c;
+          if (dist < minD && dist > 0) {
+            const ang = Math.atan2(dy, dx);
+            const tx = this.a + Math.cos(ang) * minD;
+            const ty = this.b + Math.sin(ang) * minD;
+            const ax = (tx - N.a) * 0.5;
+            const ay = (ty - N.b) * 0.5;
+            this.vx -= ax;
+            this.vy -= ay;
+            N.vx += ax;
+            N.vy += ay;
+            const overlap = minD - dist;
+            this.a -= Math.cos(ang) * overlap * 0.5;
+            this.b -= Math.sin(ang) * overlap * 0.5;
+            N.a += Math.cos(ang) * overlap * 0.5;
+            N.b += Math.sin(ang) * overlap * 0.5;
+          }
+        }
+      }
+    }
+  }
+  draw() {
+    B1.save();
+    B1.translate(this.a, this.b);
+    B1.rotate(this.angle);
+    B1.drawImage(this.texture, -this.c, -this.c, this.c * 2, this.c * 2);
+    B1.restore();
+  }
+}
+
+// Load all textures and initialize objects
+G1.onload = () => {
+  L1.loaded++;
+  if (L1.loaded === 3) {
+    K(); // create objects
+    O(); // start animation
+  }
+};
+H1.onload = () => {
+  L1.loaded++;
+  if (L1.loaded === 3) {
+    K();
+    O();
+  }
+};
+I1.onload = () => {
+  L1.loaded++;
+  if (L1.loaded === 3) {
+    K();
+    O();
+  }
+};
+
+function K() {
+  for (let i = 0; i < F1; i++) {
+    const r = 20 + Math.random() * 10;
+    const x = Math.random() * (A1.width - 2 * r) + r;
+    const y = Math.random() * -A1.height;
+    const rand = Math.random();
+    let tex;
+    if (rand < 1/3) tex = G1;
+    else if (rand < 2/3) tex = H1;
+    else tex = I1;
+    J1.push(new M1(x, y, r, tex));
+  }
+}
+
+function O() {
+  B1.clearRect(0, 0, A1.width, A1.height);
+  for (let n of J1) {
+    n.update();
+    n.draw();
+  }
+  requestAnimationFrame(O);
+}
+
+// Mouse event handlers
+A1.addEventListener('mousedown', (event) => {
+  K1.isDown = true;
+  K1.x = event.offsetX;
+  K1.y = event.offsetY;
+  for (let obj of J1) {
+    const dx = event.offsetX - obj.a;
+    const dy = event.offsetY - obj.b;
+    if (Math.hypot(dx, dy) < obj.c) {
+      K1.dragObj = obj;
+      obj.dragged = true;
+      K1.offsetX = dx;
+      K1.offsetY = dy;
+      break;
+    }
+  }
+});
+
+A1.addEventListener('mouseup', () => {
+  if (K1.dragObj) {
+    K1.dragObj.vx = (K1.x - (K1.dragObj.a + K1.offsetX)) * 0.3;
+    K1.dragObj.vy = (K1.y - (K1.dragObj.b + K1.offsetY)) * 0.3;
+    K1.dragObj.dragged = false;
+    K1.dragObj = null;
+  }
+  K1.isDown = false;
+});
+
+A1.addEventListener('mousemove', (event) => {
+  K1.x = event.offsetX;
+  K1.y = event.offsetY;
+  if (K1.dragObj) {
+    K1.dragObj.a = event.offsetX - K1.offsetX;
+    K1.dragObj.b = event.offsetY - K1.offsetY;
+  }
+});
+</script>
+<br>
+<div class="FSButton">
+  <button type="button" onclick="window.location.href='Kuki Pit.html'">
+    Restart
+  </button>
+</div>
+<h1>-- KUKI PIT --</h1>
+<h3>Kuki Pit is a playable where front kukis, normal kukis, green kukis, fall like a pit ball! You can drag them!</h3>
+<br>
+<h3>They have random sizes too! Small, Middle, Big.</h3>
+<br>
+<h3>Also this thing is buggy like the kukis flying so fast that moves lots of kukis, or even moving kuki out of bounds.</h3>
+<br>
+<br>
+<br>
+<br>
+<h3>This playable is powered By JS (JavaScript) programming language</h3>
+</body>
+</html>

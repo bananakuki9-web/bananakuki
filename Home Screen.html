@@ -1,0 +1,300 @@
+<html>
+<body style="background-color:black">
+<style>
+@font-face {
+  font-family: 'quicksand';
+  src: url('quicksand.ttf') format('truetype');
+}
+
+h2 {
+  text-align: center;
+  color: white;
+  font-family: 'quicksand', sans-serif;
+}
+
+h3 {
+  text-align: center;
+  color: white;
+  font-family: 'quicksand', sans-serif;
+}
+
+.newButton {
+   text-align: center;
+}
+
+.newButton button {
+   font-family: 'quicksand', sans-serif;
+   border: none;
+   border-radius: 4px;
+   background-color: #008cff;
+}
+
+.newButton button:hover {
+  transform: scale(1.05);
+}
+
+.center-img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  width: 60%;
+}
+
+.kuki-img {
+  display: block;
+  margin: 0 auto;
+  width: 100%; 
+  height: 50px; 
+  background-image: url('FrontKu.png');
+  background-repeat: repeat-x; 
+  background-size: 50px 50px;
+  background-position: 0 0;
+  animation: slideLeft 2s linear infinite;
+}
+
+.kuki-img:hover {
+  animation: slideLeft 0.5s linear infinite;
+}
+
+.thumbnail-img {
+  width: 20.5%;
+  height: auto;
+  border: 5px solid grey;
+  border-radius: 10px;
+}
+
+.thumbnail-img:hover {
+  transform: scale(1.05);
+}
+
+@keyframes slideLeft {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -100px 0;
+  }
+}
+#searchBox {
+   font-family: 'quicksand', sans-serif;
+   border: none;
+   border-radius: 4px;
+   background-color: #008fff;
+  display: block;
+  margin: 20px auto;
+  padding: 10px;
+  width: 20%;
+  font-size: 16px;
+  border-radius: 4px;
+  border: none;
+}
+#searchBox2 {
+   font-family: 'quicksand', sans-serif;
+   border: none;
+   border-radius: 4px;
+   background-color: #008fff;
+  display: block;
+  margin: 20px auto;
+  padding: 10px;
+  width: 20%;
+  font-size: 16px;
+  border-radius: 4px;
+  border: none;
+}
+</style>
+<head>
+<title>Home Screen</title>
+</head>
+<img src="Banner.png" class="center-img">
+<br>
+<b><h2>Welcome To The BANANAKUKI'S offical site!</h2></b>
+<h3 id="Hello">Watch our videos !</h3>
+<div class="newButton">
+<button onclick="toggleVisibility(); document.title='Video Displaying!'">Show Videos! ↓</button>
+<div id="toggleContent" style="display: none;">
+<input type="text" id="searchBox" placeholder="Search..." onkeyup="filterContent()">
+<h2>Kuki Fights</h2><div class="kuki-img"></div>
+<div class="video-item">
+<img src="Clip1Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Fight 1.html'" alt="Click to watch">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Fight 1.html'">
+    Kuki Fight 1
+  </button>
+</div>
+<br>
+</div>
+<div class="video-item">
+<img src="Clip2Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Fight 2.html'" alt="Click to watch">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Fight 2.html'">
+    Kuki Fight 2
+  </button>
+</div>
+<br>
+</div>
+<div class="video-item">
+<img src="Clip3Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Fight 3.html'" alt="Click to watch">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Fight 3.html'">
+    Kuki Fight 3
+  </button>
+</div>
+<br>
+</div>
+<div class="video-item">
+<img src="Clip5Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Fight 4.html'" alt="Click to watch">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Fight 4.html'">
+    Kuki Fight 4
+  </button>
+</div>
+<br>
+</div>
+<div class="video-item">
+<img src="Clip6Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Fight 5.html'" alt="Click to watch">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Fight 5.html'">
+    Kuki Fight 5
+  </button>
+</div>
+<br>
+</div>
+<div class="video-item">
+<img src="Clip7Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Fight 6.html'" alt="Click to watch">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Fight 6.html'">
+    Kuki Fight 6
+  </button>
+</div>
+<br>
+</div>
+<div class="video-item">
+<img src="Clip8Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Fight 7.html'" alt="Click to watch">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Fight 7.html'">
+    Kuki Fight 7
+  </button>
+</div>
+<br>
+</div>
+<div class="video-item">
+<img src="Clip9Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Fight 8.html'" alt="Click to watch">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Fight 8.html'">
+    Kuki Fight 8
+  </button>
+</div>
+<br>
+</div>
+<h2>Shorts</h2>
+<div class="video-item">
+<img src="Clip4Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Shorts collection.html'" alt="Click to watch">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Shorts collection.html'">
+    Kuki's shorts collection season 1
+  </button>
+</div>
+</div>
+</div>
+</div>
+<h3 id="Hello">Play Our JS !</h3>
+<div class="newButton">
+<button onclick="toggleSecondVisibility(); document.title='Playables Displaying!'">Show Playables! ↓</button>
+<div id="toggleSecondContent" style="display: none;">
+<input type="text" id="searchBox2" placeholder="Search..." onkeyup="filterContent2()">
+<br>
+<div class="kuki-img"></div>
+<br>
+<div class="game-item">
+<img src="Game1Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Pit.html'" alt="Click to play">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Pit.html'">
+    Kuki Pit
+  </button>
+</div>
+<br>
+</div>
+<div class="game-item">
+<img src="Game3Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Popper.html'" alt="Click to play">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Popper.html'">
+    Kuki Popper
+  </button>
+</div>
+<br>
+</div>
+<div class="game-item">
+<img src="Game2Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Catcher.html'" alt="Click to play">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Catcher.html'">
+    Kuki Catcher
+  </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+function toggleVisibility() {
+    var x = document.getElementById("toggleContent");
+    if (x.style.display === "none") {
+        x.style.display = "block";
+    } else {
+        x.style.display = "none";
+    }
+}
+
+function toggleSecondVisibility() {
+    var x = document.getElementById("toggleSecondContent");
+    if (x.style.display === "none") {
+        x.style.display = "block";
+    } else {
+        x.style.display = "none";
+    }
+}
+
+// Function to filter content based on search input
+function filterContent() {
+  const input = document.getElementById('searchBox').value.toLowerCase();
+  const items = document.querySelectorAll('.video-item');
+
+  items.forEach(item => {
+    const text = item.innerText.toLowerCase();
+    if (text.includes(input)) {
+      item.style.display = "";
+    } else {
+      item.style.display = "none";
+    }
+  });
+}
+
+function filterContent2() {
+  const input2 = document.getElementById('searchBox2').value.toLowerCase();
+  const items2 = document.querySelectorAll('.game-item');
+
+  items2.forEach(item2 => {
+    const text2 = item2.innerText.toLowerCase();
+    if (text2.includes(input2)) {
+      item2.style.display = "";
+    } else {
+      item2.style.display = "none";
+    }
+  });
+}
+</script>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Help.html'">
+    Random Fact
+  </button>
+</div>
+</body>
+</html>

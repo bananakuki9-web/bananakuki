@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Kuki Catcher</title>
+<style>
+  /* Existing styles for canvas */
+  canvas {
+    border: 5px solid grey; /* Adds a border around the video element */
+    border-radius: 10px; /* Rounds the corners */
+    display: block;
+    margin: 0 auto;
+    background: #eee;
+  }
+
+  /* Additional styles provided */
+  @font-face {
+    font-family: 'quicksand';
+    src: url('quicksand.ttf') format('truetype');
+  }
+  .newButton button {
+    font-family: 'quicksand', sans-serif;
+    border: none;
+    border-radius: 4px;
+    background-color: #008cff;
+  }
+  .newButton button:hover {
+    transform: scale(1.05);
+  }
+  .FSButton button {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    font-family: 'quicksand', sans-serif;
+    border: none;
+    border-radius: 4px;
+    background-color: #008cff;
+  }
+  .FSButton button:hover {
+    transform: scale(1.05);
+  }
+  h3 {
+    text-align: center;
+    color: white;
+    font-family: 'quicksand', sans-serif;
+  }  
+  h1 {
+    text-align: center;
+    color: white;
+    font-family: 'quicksand', sans-serif;
+  }
+</style>
+</head>
+<body style="background-color:black">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Home Screen.html'">
+    Back
+  </button>
+</div>
+<h1>Kuki Catcher</h1>
+<canvas id="gameCanvas" width="800" height="600"></canvas>
+<script>
+// Load custom font
+const font = new FontFace('Quicksand', 'url(quickstand.ttf)');
+font.load().then(function(loadedFont) {
+    document.fonts.add(loadedFont);
+    console.log('Font loaded:', loadedFont.family);
+    // Start the game after font is loaded
+    gameLoop();
+}).catch(function(error) {
+    console.error('Failed to load font:', error);
+    // Even if font fails, start the game with fallback
+    gameLoop();
+});
+
+// Get canvas and context
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Load textures
+const textures = {
+  FrontKu: new Image(),
+  NormKu: new Image(),
+  GreenKu: new Image()
+};
+textures.FrontKu.src = 'FrontKu.png'; // replace with actual paths
+textures.NormKu.src = 'NormKu.png';
+textures.GreenKu.src = 'GreenKu.png';
+
+// Game variables
+let balloons = [];
+let score = 0;
+let balloonsTouchedGround = 0;
+let gameOver = false;
+let easyness = 2000;
+
+function spawnBalloon() {
+  if (gameOver) return;
+  const texturesArray = ['FrontKu', 'NormKu', 'GreenKu'];
+  const textureName = texturesArray[Math.floor(Math.random() * texturesArray.length)];
+  const texture = textures[textureName];
+  const x = Math.random() * (canvas.width - 50) + 25; // keep inside bounds
+  const y = -50; // start above the screen
+  const speed = 1 + Math.random() * 2; // random speed
+  balloons.push({ x, y, texture, speed, popped: false, touchedGround: false });
+  // Decrease difficulty only if easyness is greater than 200
+  if (easyness > 100) {
+    easyness -= 50;
+
+    // Clear existing spawn timer
+    clearInterval(spawnTimer);
+
+    // Restart spawn timer with new interval
+    spawnTimer = setInterval(spawnBalloon, easyness);
+  }
+}
+
+// Handle clicking balloons
+canvas.addEventListener('click', (e) => {
+  if (gameOver) return;
+  const rect = canvas.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  const clickY = e.clientY - rect.top;
+  for (let b of balloons) {
+    if (!b.popped && !b.touchedGround) {
+      const dx = clickX - b.x;
+      const dy = clickY - b.y;
+      if (Math.sqrt(dx*dx + dy*dy) < 25) {
+        b.popped = true;
+        score += 100;
+      }
+    }
+  }
+});
+
+// Game Loop
+function gameLoop() {
+  if (typeof spawnTimer === 'undefined') {
+    spawnTimer = setInterval(spawnBalloon, easyness);
+  }
+
+  if (gameOver) {
+    drawGameOver();
+    return;
+  }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Update balloons
+  for (let b of balloons) {
+    if (!b.popped && !b.touchedGround) {
+      b.y += b.speed;
+      if (b.y > canvas.height + 50) {
+        b.touchedGround = true;
+        score -= 100;
+        balloonsTouchedGround++;
+        if (balloonsTouchedGround >= 5) {
+          gameOver = true;
+          clearInterval(spawnTimer);
+        }
+      }
+    }
+  }
+
+  // Draw balloons
+  for (let b of balloons) {
+    if (!b.popped && !b.touchedGround) {
+      ctx.drawImage(b.texture, b.x - 25, b.y - 25, 50, 50);
+    }
+  }
+
+  // Draw score
+  ctx.font = '24px Quicksand, sans-serif';
+  ctx.fillStyle = 'black';
+  ctx.textAlign = 'right';
+  ctx.fillText(`Score: ${score}`, canvas.width - 10, 30);
+  ctx.fillText(`Game Over Triggers: ${balloonsTouchedGround}`, canvas.width - 10, 60);
+
+  requestAnimationFrame(gameLoop);
+}
+
+function drawGameOver() {
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.font = '48px Quicksand, sans-serif';
+  ctx.fillStyle = 'white';
+  ctx.textAlign = 'center';
+  ctx.fillText('Game Over', canvas.width / 2, canvas.height / 2);
+  ctx.font = '24px Quicksand, sans-serif';
+  ctx.fillText(`Final Score: ${score}`, canvas.width / 2, canvas.height / 2 + 40);
+}
+
+function repayEasyness() {
+  if (score > 2000) {
+    easyness = 2000;
+    score -= 2000;
+  }
+  else
+  {
+     score += 0;
+  }
+}
+
+function buyChance() {
+  if (score > 2000) {
+    balloonsTouchedGround = 0;
+    score -= 2000;
+  }
+  else
+  {
+     score += 0;
+  }
+}
+</script>
+<br>
+<div class="FSButton">
+  <button type="button" onclick="window.location.href='Kuki Catcher.html'">
+    Restart
+  </button>
+</div>
+<br>
+<div class="FSButton">
+  <button type="button" onclick="repayEasyness()">
+    Repay Easyness (2000)
+  </button>
+</div>
+<br>
+<div class="FSButton">
+  <button type="button" onclick="buyChance()">
+    Buy Chances (2000)
+  </button>
+</div>
+<h1>-- KUKI CATCHER --</h1>
+<h3>Kuki Catcher is a playable where front kukis, normal kukis, green kukis, fall like a ballon!</h3>
+<br>
+<h3>Press to catch Kuki! And earn Points!</h3>
+<br>
+<h3>This playable is getting harder over time, And if you miss a kuki, you lose 100 points, if you miss 5 times, game over.</h3>
+<br>
+<h3>You can pay 2 stuff! First is easyness, Second one gives you more chance to play!</h3>
+<br>
+<br>
+<br>
+<br>
+<h3>This playable is powered By JS (JavaScript) programming language</h3>
+</body>
+</html>

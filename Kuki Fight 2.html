@@ -1,0 +1,54 @@
+<html>
+<body style="background-color:black">
+<style>
+@font-face {
+  font-family: 'quicksand';
+  src: url('quicksand.ttf') format('truetype');
+}
+.newButton button {
+   font-family: 'quicksand', sans-serif;
+   border: none;
+   border-radius: 4px;
+   background-color: #008cff;
+}
+
+.newButton button:hover {
+  transform: scale(1.05);
+}
+
+.PlayableVid {
+  width: 47.5%; /* Makes the video take the full width of its container */
+  height: auto; /* Maintains the aspect ratio */
+  border: 5px solid grey; /* Adds a border around the video element */
+  border-radius: 10px; /* Rounds the corners */
+}
+
+h3 {
+  text-align: center;
+  color: white;
+  font-family: 'quicksand', sans-serif;
+}
+
+</style>
+<head>
+<title>Target Video</title>
+</head>
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Home Screen.html'">
+    Back
+  </button>
+</div>
+<br>
+<div class="PlayableVid">
+<video width="640" height="360" controls>
+  <source src="Kuki Fight 2 Clip.mp4" type="video/mp4">
+  Your browser does not support the video tag
+</video>
+<br>
+<h3>Kuki Fight 2</h3>
+<h3>
+  <a href="https://www.youtube.com/watch?v=o_Fh4UkGDv0">Click here to watch on YouTube</a>
+</h3>
+</div>
+</body>
+</html>

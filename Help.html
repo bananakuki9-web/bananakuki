@@ -1,0 +1,66 @@
+<html>
+<body style="background-color:black">
+<style>
+@font-face {
+  font-family: 'quicksand';
+  src: url('quicksand.ttf') format('truetype');
+}
+.newButton button {
+   font-family: 'quicksand', sans-serif;
+   border: none;
+   border-radius: 4px;
+   background-color: #008cff;
+}
+
+.newButton button:hover {
+  transform: scale(1.05);
+}
+
+.PlayableVid {
+  width: 47.5%; /* Makes the video take the full width of its container */
+  height: auto; /* Maintains the aspect ratio */
+  border: 5px solid grey; /* Adds a border around the video element */
+  border-radius: 10px; /* Rounds the corners */
+}
+
+h3 {
+  text-align: center;
+  color: white;
+  font-family: 'quicksand', sans-serif;
+}
+
+h1 {
+  text-align: center;
+  color: white;
+  font-family: 'quicksand', sans-serif;
+}
+
+</style>
+<head>
+<title>Target Video</title>
+</head>
+<body style="background-color:black">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Home Screen.html'">
+    Back
+  </button>
+</div>
+<h1>Here is a fact : </h1>
+<br>
+<h3 id="message"></h3>
+
+<script>
+  const messages = [
+    "You can click on buttons, watch videos, and play a playable.",
+    "You can click the Show button to preview the video or the playable.",
+    "To play a playable correctly, Scroll to the bottom of playable to know how to play",
+    "If you are looking for a video you want, use the search bar if you don't know where the thing you are looking for is."
+  ];
+
+  // Select a random message
+  const randomIndex = Math.floor(Math.random() * messages.length);
+  const messageElement = document.getElementById('message');
+  messageElement.textContent = messages[randomIndex];
+</script>
+</body>
+</html>
