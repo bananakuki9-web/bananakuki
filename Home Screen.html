@@ -110,10 +110,13 @@ h3 {
 <b><h2>Welcome To The BANANAKUKI'S offical site!</h2></b>
 <h3 id="Hello">Watch our videos !</h3>
 <div class="newButton">
-<button onclick="toggleVisibility(); document.title='Video Displaying!'">Show Videos! ↓</button>
+<button onclick="toggleVisibility()">Show Videos! ↓</button>
 <div id="toggleContent" style="display: none;">
 <input type="text" id="searchBox" placeholder="Search..." onkeyup="filterContent()">
-<h2>Kuki Fights</h2><div class="kuki-img"></div>
+<div class="kuki-img"></div>
+<br>
+<h2>Kuki Fights</h2>
+<div class="video-item">
 <div class="video-item">
 <img src="Clip1Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Fight 1.html'" alt="Click to watch">
 <div class="newButton">
@@ -197,28 +200,20 @@ h3 {
 </div>
 </div>
 </div>
-<h3 id="Hello">Play Our JS !</h3>
+<h3 id="Hello">Play Our Games!</h3>
 <div class="newButton">
-<button onclick="toggleSecondVisibility(); document.title='Playables Displaying!'">Show Playables! ↓</button>
+<button onclick="toggleSecondVisibility()">Show Playables! ↓</button>
 <div id="toggleSecondContent" style="display: none;">
 <input type="text" id="searchBox2" placeholder="Search..." onkeyup="filterContent2()">
 <br>
 <div class="kuki-img"></div>
 <br>
+<h2>Short Games</h2>
 <div class="game-item">
 <img src="Game1Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Pit.html'" alt="Click to play">
 <div class="newButton">
   <button type="button" onclick="window.location.href='Kuki Pit.html'">
     Kuki Pit
-  </button>
-</div>
-<br>
-</div>
-<div class="game-item">
-<img src="Game3Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Popper.html'" alt="Click to play">
-<div class="newButton">
-  <button type="button" onclick="window.location.href='Kuki Popper.html'">
-    Kuki Popper
   </button>
 </div>
 <br>
@@ -230,6 +225,26 @@ h3 {
     Kuki Catcher
   </button>
 </div>
+<br>
+</div>
+<div class="game-item">
+<img src="Game4Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Thrower.html'" alt="Click to play">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Thrower.html'">
+    Kuki Thrower
+  </button>
+</div>
+<br>
+</div>
+<h2>Fun Games</h2>
+<div class="game-item">
+<img src="Game3Thumbnail.png" class="thumbnail-img" onclick="window.location.href='Kuki Popper.html'" alt="Click to play">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Kuki Popper.html'">
+    Kuki Popper
+  </button>
+</div>
+<br>
 </div>
 </div>
 </div>
@@ -281,20 +296,5 @@ function filterContent2() {
   });
 }
 </script>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<div class="newButton">
-  <button type="button" onclick="window.location.href='Help.html'">
-    Random Fact
-  </button>
-</div>
 </body>
 </html>

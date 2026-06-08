@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Kuki Thrower</title>
+    <style>
+  /* Existing styles for canvas */
+  canvas {
+    border: 5px solid grey; /* Adds a border around the video element */
+    border-radius: 10px; /* Rounds the corners */
+    display: block;
+    margin: 0 auto;
+    background: #eee;
+  }
+
+  /* Additional styles provided */
+  @font-face {
+    font-family: 'quicksand';
+    src: url('quicksand.ttf') format('truetype');
+  }
+  .newButton button {
+    font-family: 'quicksand', sans-serif;
+    border: none;
+    border-radius: 4px;
+    background-color: #008cff;
+  }
+  .newButton button:hover {
+    transform: scale(1.05);
+  }
+  .FSButton button {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    font-family: 'quicksand', sans-serif;
+    border: none;
+    border-radius: 4px;
+    background-color: #008cff;
+  }
+  .FSButton button:hover {
+    transform: scale(1.05);
+  }
+  h3 {
+    text-align: center;
+    color: white;
+    font-family: 'quicksand', sans-serif;
+  }  
+  h1 {
+    text-align: center;
+    color: white;
+    font-family: 'quicksand', sans-serif;
+  }
+    </style>
+</head>
+<body style="background-color: black">
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Home Screen.html'">
+    Back
+  </button>
+</div>
+<h1>Kuki Thrower</h1>
+<canvas id="ballCanvas" width="800" height="600"></canvas>
+<br>
+<div class="FSButton">
+  <button type="button" onclick="window.location.href='Kuki Thrower.html'">
+    Restart
+  </button>
+</div>
+<h1>-- KUKI THROWER --</h1>
+<h3>Kuki Thrower is a playable that throws and creates kuki but in a ball shape!</h3>
+<br>
+<h3>If you click, another kuki appears from the cursor side! (the sides are left, right, up, down)</h3>
+<br>
+<h3>Kuki also has random sizes! And random green ku or kuki!</h3>
+<br>
+<br>
+<br>
+<br>
+<br>
+<h3>This playable is powered By JS (JavaScript) programming language</h3>
+
+
+<script>
+    (function(){
+        // ---------- CANVAS ----------
+        const canvas = document.getElementById('ballCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // ---------- PHYSICS PARAMETERS ----------
+        const GRAVITY = 0.2;
+        const BOUNCE_DAMPING = 0.92;      // energy loss on wall collision
+        const FRICTION_AIR = 0.995;        // air resistance
+        const ROTATION_SPEED_FACTOR = 0.18; // maps linear velocity to angular velocity (radians per frame)
+        
+        // ---------- BALL DATA STRUCTURE ----------
+        let balls = [];
+        
+        // ---------- IMAGES: RANDOM BETWEEN FRONTKU AND GREENKU ----------
+        // Preload both images so we can randomly assign each ball
+        const frontKuImage = new Image();
+        const greenKuImage = new Image();
+        frontKuImage.src = 'FrontKu.png';
+        greenKuImage.src = 'GreenKu.png';
+        
+        // Track loading status for both images
+        let frontKuLoaded = false;
+        let greenKuLoaded = false;
+        let imagesReady = false;
+        let loadingError = false;
+        let pendingThrowQueue = [];
+        
+        // Helper: check if both images are loaded (or at least one, but we need both for randomness)
+        function checkImagesReady() {
+            if (loadingError) return true; // fallback mode
+            if (frontKuLoaded && greenKuLoaded) {
+                imagesReady = true;
+                return true;
+            }
+            return false;
+        }
+        
+        // Helper: get random image for a new ball (returns the Image object)
+        function getRandomKukiImage() {
+            if (loadingError) return null;
+            // If both images loaded, random choice; otherwise fallback to whichever is available
+            if (frontKuLoaded && greenKuLoaded) {
+                return Math.random() < 0.5 ? frontKuImage : greenKuImage;
+            } else if (frontKuLoaded) {
+                return frontKuImage;
+            } else if (greenKuLoaded) {
+                return greenKuImage;
+            }
+            return null;
+        }
+        
+        // ----- helper: random range -----
+        function randomRange(min, max) {
+            return min + Math.random() * (max - min);
+        }
+        
+        // ----- add new ball from edge (now with random image per ball!) -----
+        function addBallFromEdge(clickX, clickY) {
+            const w = canvas.width;
+            const h = canvas.height;
+            
+            const targetX = Math.min(w - 1, Math.max(0, clickX));
+            const targetY = Math.min(h - 1, Math.max(0, clickY));
+            
+            let startX, startY;
+            let velocityX, velocityY;
+            
+            // Determine region for edge selection
+            const isLeftRegion = targetX < w / 3;
+            const isRightRegion = targetX > 2 * w / 3;
+            const isTopRegion = targetY < h / 3;
+            const isBottomRegion = targetY > 2 * h / 3;
+            
+            let edgeType = null;
+            if (isLeftRegion) edgeType = 'left';
+            else if (isRightRegion) edgeType = 'right';
+            else if (isTopRegion) edgeType = 'top';
+            else if (isBottomRegion) edgeType = 'bottom';
+            else {
+                const edges = ['left', 'right', 'top', 'bottom'];
+                edgeType = edges[Math.floor(Math.random() * edges.length)];
+            }
+            
+            const speedMagnitude = randomRange(6, 13);
+            
+            switch(edgeType) {
+                case 'left':
+                    startX = 0;
+                    startY = Math.min(h - 2, Math.max(2, targetY + randomRange(-25, 25)));
+                    {
+                        let dx = targetX - startX;
+                        let dy = targetY - startY;
+                        const len = Math.hypot(dx, dy);
+                        if(len > 0.01) {
+                            velocityX = (dx / len) * speedMagnitude;
+                            velocityY = (dy / len) * speedMagnitude;
+                        } else {
+                            velocityX = speedMagnitude * 0.8;
+                            velocityY = randomRange(-3, 3);
+                        }
+                    }
+                    break;
+                case 'right':
+                    startX = w;
+                    startY = Math.min(h - 2, Math.max(2, targetY + randomRange(-25, 25)));
+                    {
+                        let dx = targetX - startX;
+                        let dy = targetY - startY;
+                        const len = Math.hypot(dx, dy);
+                        if(len > 0.01) {
+                            velocityX = (dx / len) * speedMagnitude;
+                            velocityY = (dy / len) * speedMagnitude;
+                        } else {
+                            velocityX = -speedMagnitude * 0.8;
+                            velocityY = randomRange(-3, 3);
+                        }
+                    }
+                    break;
+                case 'top':
+                    startX = Math.min(w - 2, Math.max(2, targetX + randomRange(-25, 25)));
+                    startY = 0;
+                    {
+                        let dx = targetX - startX;
+                        let dy = targetY - startY;
+                        const len = Math.hypot(dx, dy);
+                        if(len > 0.01) {
+                            velocityX = (dx / len) * speedMagnitude;
+                            velocityY = (dy / len) * speedMagnitude;
+                        } else {
+                            velocityX = randomRange(-4, 4);
+                            velocityY = speedMagnitude * 0.9;
+                        }
+                    }
+                    break;
+                case 'bottom':
+                    startX = Math.min(w - 2, Math.max(2, targetX + randomRange(-25, 25)));
+                    startY = h;
+                    {
+                        let dx = targetX - startX;
+                        let dy = targetY - startY;
+                        const len = Math.hypot(dx, dy);
+                        if(len > 0.01) {
+                            velocityX = (dx / len) * speedMagnitude;
+                            velocityY = (dy / len) * speedMagnitude;
+                        } else {
+                            velocityX = randomRange(-4, 4);
+                            velocityY = -speedMagnitude * 0.9;
+                        }
+                    }
+                    break;
+                default:
+                    startX = 0;
+                    startY = h/2;
+                    velocityX = speedMagnitude;
+                    velocityY = randomRange(-4, 4);
+                    break;
+            }
+            
+            // add jitter
+            velocityX += randomRange(-1.2, 1.2);
+            velocityY += randomRange(-1.2, 1.2);
+            
+            const radius = randomRange(12, 28);
+            
+            // Random rotation initial angle
+            let initialAngle = randomRange(0, Math.PI * 2);
+            let angularVelocity = (velocityX * 0.08 - velocityY * 0.04) * ROTATION_SPEED_FACTOR * 1.2;
+            
+            // ** RANDOM IMAGE ASSIGNMENT: either FrontKu or GreenKu **
+            let assignedImage = getRandomKukiImage();
+            // If images not ready yet, we'll store a placeholder, but queue ensures later when ready
+            // However addBallFromEdge is only called when imagesReady OR pendingQueue, so assignedImage should be valid.
+            // In case of fallback (error), assignedImage may be null.
+            
+            balls.push({
+                x: startX,
+                y: startY,
+                vx: velocityX,
+                vy: velocityY,
+                r: radius,
+                originalR: radius,
+                angle: initialAngle,
+                angularVel: angularVelocity,
+                image: assignedImage      // each ball gets its own random image (FrontKu or GreenKu)
+            });
+        }
+        
+        // Queue throws if images not ready yet
+        function throwBallFromEdge(clickX, clickY) {
+            if (!imagesReady && !loadingError) {
+                pendingThrowQueue.push({ clickX, clickY });
+            } else {
+                addBallFromEdge(clickX, clickY);
+            }
+        }
+        
+        function processPendingThrows() {
+            while (pendingThrowQueue.length > 0) {
+                const pending = pendingThrowQueue.shift();
+                addBallFromEdge(pending.clickX, pending.clickY);
+            }
+        }
+        
+        // ---------- COLLISION RESOLUTION (balls vs balls) + rotation effect ----------
+        function handleBallCollisions() {
+            for (let i = 0; i < balls.length; i++) {
+                for (let j = i + 1; j < balls.length; j++) {
+                    const b1 = balls[i];
+                    const b2 = balls[j];
+                    const dx = b2.x - b1.x;
+                    const dy = b2.y - b1.y;
+                    const dist = Math.hypot(dx, dy);
+                    const minDist = b1.r + b2.r;
+                    
+                    if (dist < minDist) {
+                        const angle = Math.atan2(dy, dx);
+                        const overlap = minDist - dist;
+                        const correctionX = Math.cos(angle) * overlap * 0.5;
+                        const correctionY = Math.sin(angle) * overlap * 0.5;
+                        
+                        b1.x -= correctionX;
+                        b1.y -= correctionY;
+                        b2.x += correctionX;
+                        b2.y += correctionY;
+                        
+                        const vrelX = b2.vx - b1.vx;
+                        const vrelY = b2.vy - b1.vy;
+                        const velAlong = vrelX * Math.cos(angle) + vrelY * Math.sin(angle);
+                        
+                        if (velAlong < 0) {
+                            const restitution = 0.85;
+                            const m1 = b1.r * b1.r;
+                            const m2 = b2.r * b2.r;
+                            const imp = (1 + restitution) * velAlong / ( (1/m1) + (1/m2) );
+                            
+                            const impulseX = imp * Math.cos(angle);
+                            const impulseY = imp * Math.sin(angle);
+                            
+                            b1.vx += impulseX / m1;
+                            b1.vy += impulseY / m1;
+                            b2.vx -= impulseX / m2;
+                            b2.vy -= impulseY / m2;
+                            
+                            const tanX = -Math.sin(angle);
+                            const tanY = Math.cos(angle);
+                            const vt1 = b1.vx * tanX + b1.vy * tanY;
+                            const vt2 = b2.vx * tanX + b2.vy * tanY;
+                            const shear = vt2 - vt1;
+                            const spinEffect = shear * 0.12;
+                            b1.angularVel += spinEffect * (1 / (b1.r * 0.5));
+                            b2.angularVel -= spinEffect * (1 / (b2.r * 0.5));
+                            
+                            b1.angularVel += (impulseX * 0.02 - impulseY * 0.02) * (1 / b1.r);
+                            b2.angularVel -= (impulseX * 0.02 - impulseY * 0.02) * (1 / b2.r);
+                        }
+                        
+                        clampAngularVelocity(b1);
+                        clampAngularVelocity(b2);
+                    }
+                }
+            }
+        }
+        
+        function clampAngularVelocity(ball) {
+            const maxSpin = 0.42;
+            if (ball.angularVel > maxSpin) ball.angularVel = maxSpin;
+            if (ball.angularVel < -maxSpin) ball.angularVel = -maxSpin;
+        }
+        
+        // ----- PHYSICS UPDATE -----
+        function updatePhysics() {
+            for(let i = 0; i < balls.length; i++) {
+                const b = balls[i];
+                b.vy += GRAVITY;
+                b.vx *= FRICTION_AIR;
+                b.vy *= FRICTION_AIR;
+                
+                b.x += b.vx;
+                b.y += b.vy;
+                
+                b.angle += b.angularVel;
+                if (b.angle > Math.PI * 2) b.angle -= Math.PI * 2;
+                if (b.angle < 0) b.angle += Math.PI * 2;
+                
+                const leftBound = b.r;
+                const rightBound = canvas.width - b.r;
+                const topBound = b.r;
+                const bottomBound = canvas.height - b.r;
+                
+                if(b.x < leftBound) {
+                    b.x = leftBound;
+                    b.vx = -b.vx * BOUNCE_DAMPING;
+                    b.angularVel += (b.vy * 0.03) + (b.vx * 0.02);
+                }
+                if(b.x > rightBound) {
+                    b.x = rightBound;
+                    b.vx = -b.vx * BOUNCE_DAMPING;
+                    b.angularVel += (b.vy * 0.03) + (b.vx * -0.02);
+                }
+                if(b.y < topBound) {
+                    b.y = topBound;
+                    b.vy = -b.vy * BOUNCE_DAMPING;
+                    b.angularVel += (b.vx * 0.03) + (b.vy * 0.02);
+                }
+                if(b.y > bottomBound) {
+                    b.y = bottomBound;
+                    b.vy = -b.vy * BOUNCE_DAMPING;
+                    b.angularVel += (b.vx * 0.03) + (b.vy * -0.02);
+                }
+                
+                b.angularVel *= 0.995;
+                clampAngularVelocity(b);
+                
+                if (Math.abs(b.vx) < 0.2 && Math.abs(b.vy) < 0.2 && b.y + b.r >= canvas.height - 1) {
+                    b.angularVel *= 0.98;
+                }
+            }
+            
+            handleBallCollisions();
+        }
+        
+        // ----- DRAW ROTATED BALL with RANDOM IMAGE (FrontKu or GreenKu per ball) -----
+        function drawRotatedBall(ball) {
+            // If we have an image assigned for this ball and it's loaded
+            if (ball.image && ball.image.complete && ball.image.naturalWidth > 0 && !loadingError) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+                ctx.clip();
+                
+                ctx.translate(ball.x, ball.y);
+                ctx.rotate(ball.angle);
+                const diameter = ball.r * 2;
+                ctx.drawImage(
+                    ball.image,
+                    -ball.r,
+                    -ball.r,
+                    diameter,
+                    diameter
+                );
+                ctx.restore();
+                
+                // Subtle rim outline
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+                ctx.strokeStyle = "rgba(255,240,180,0.5)";
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+                
+                // Tiny spin marker for fun
+                if (Math.abs(ball.angularVel) > 0.12) {
+                    ctx.beginPath();
+                    const markerAngle = ball.angle + (ball.angularVel > 0 ? 0.8 : -0.8);
+                    const tipX = ball.x + Math.cos(markerAngle) * ball.r * 0.7;
+                    const tipY = ball.y + Math.sin(markerAngle) * ball.r * 0.7;
+                    ctx.moveTo(ball.x, ball.y);
+                    ctx.lineTo(tipX, tipY);
+                    ctx.strokeStyle = `rgba(255, 215, 100, ${0.3 + Math.abs(ball.angularVel) * 0.5})`;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            } 
+            else if (!loadingError && (!imagesReady || !ball.image)) {
+                // Fallback while loading images: gradient circle with rotation indicator
+                const gradBall = ctx.createRadialGradient(ball.x - ball.r*0.2, ball.y - ball.r*0.2, ball.r*0.15, ball.x, ball.y, ball.r);
+                gradBall.addColorStop(0, 'rgba(255,220,150,0.95)');
+                gradBall.addColorStop(1, 'hsl(42, 75%, 55%)');
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
+                ctx.fillStyle = gradBall;
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
+                ctx.strokeStyle = '#ffcf7a';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.beginPath();
+                const lineEndX = ball.x + Math.cos(ball.angle) * ball.r * 0.8;
+                const lineEndY = ball.y + Math.sin(ball.angle) * ball.r * 0.8;
+                ctx.moveTo(ball.x, ball.y);
+                ctx.lineTo(lineEndX, lineEndY);
+                ctx.strokeStyle = '#ffaa44';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            } 
+            else {
+                // Error fallback: textured circle with rotation dash
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(170, 100, 90, 0.85)';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+                ctx.strokeStyle = '#fdaa66';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.beginPath();
+                const rotX = ball.x + Math.cos(ball.angle) * ball.r * 0.7;
+                const rotY = ball.y + Math.sin(ball.angle) * ball.r * 0.7;
+                ctx.moveTo(ball.x, ball.y);
+                ctx.lineTo(rotX, rotY);
+                ctx.strokeStyle = '#ffbe76';
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+            }
+        }
+        
+        // ----- DRAW SCENE -----
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const grad = ctx.createLinearGradient(0, 0, canvas.width*0.8, canvas.height);
+            grad.addColorStop(0, '#0b1a24');
+            grad.addColorStop(1, '#122c38');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // subtle floor reflection effect
+            for(let i = 0; i < canvas.width; i += 45) {
+                ctx.beginPath();
+                ctx.moveTo(i, canvas.height - 12);
+                ctx.lineTo(i+25, canvas.height - 3);
+                ctx.strokeStyle = 'rgba(100,180,210,0.12)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+            }
+            
+            // Show loading indicator only if images not ready and no error
+            if (!imagesReady && !loadingError) {
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const time = Date.now() / 400;
+                const pulse = (Math.sin(time) + 1) / 2 * 0.5 + 0.2;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 26, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(210, 180, 120, ${pulse * 0.45})`;
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 14, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(240, 210, 130, ${pulse * 0.7})`;
+                ctx.fill();
+                // Additional text hint? Not needed, but just visual.
+                return;
+            }
+            
+            // Draw all balls with their own random kuki images
+            for(let ball of balls) {
+                drawRotatedBall(ball);
+            }
+            
+            // If no balls yet, display a subtle click hint
+            if(balls.length === 0 && imagesReady) {
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, canvas.height/2, 18, 0, Math.PI*2);
+                ctx.fillStyle = 'rgba(210,190,140,0.18)';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, canvas.height/2, 8, 0, Math.PI*2);
+                ctx.fillStyle = 'rgba(240,210,110,0.35)';
+                ctx.fill();
+            }
+        }
+        
+        // ----- ANIMATION LOOP -----
+        let animationId = null;
+        function animate() {
+            updatePhysics();
+            draw();
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        // ----- EVENT HANDLERS -----
+        function handleCanvasClick(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX, clientY;
+            if(e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+                e.preventDefault();
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            let canvasX = (clientX - rect.left) * scaleX;
+            let canvasY = (clientY - rect.top) * scaleY;
+            canvasX = Math.min(canvas.width, Math.max(0, canvasX));
+            canvasY = Math.min(canvas.height, Math.max(0, canvasY));
+            throwBallFromEdge(canvasX, canvasY);
+        }
+        
+        // keyboard shortcuts: C clear, P pop random, R throw random ball, Space throw random
+        function onKeyPress(e) {
+            if (!imagesReady && !loadingError) return;
+            const key = e.key;
+            if(key === 'c' || key === 'C') {
+                balls = [];
+            } else if(key === 'p' || key === 'P') {
+                if(balls.length > 0) {
+                    const idx = Math.floor(Math.random() * balls.length);
+                    balls.splice(idx, 1);
+                }
+            } else if(key === 'r' || key === 'R') {
+                const randX = randomRange(40, canvas.width - 40);
+                const randY = randomRange(40, canvas.height - 40);
+                throwBallFromEdge(randX, randY);
+            } else if(key === ' ' || key === 'Space') {
+                const randX = randomRange(30, canvas.width - 30);
+                const randY = randomRange(30, canvas.height - 30);
+                throwBallFromEdge(randX, randY);
+                e.preventDefault();
+            }
+        }
+        
+        canvas.addEventListener('click', handleCanvasClick);
+        canvas.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let canvasX = (touch.clientX - rect.left) * scaleX;
+            let canvasY = (touch.clientY - rect.top) * scaleY;
+            canvasX = Math.min(canvas.width, Math.max(0, canvasX));
+            canvasY = Math.min(canvas.height, Math.max(0, canvasY));
+            throwBallFromEdge(canvasX, canvasY);
+        }, { passive: false });
+        window.addEventListener('keydown', onKeyPress);
+        
+        // ----- IMAGE LOAD HANDLERS (both FrontKu and GreenKu) -----
+        frontKuImage.onload = function() {
+            frontKuLoaded = true;
+            if (checkImagesReady()) {
+                imagesReady = true;
+                processPendingThrows();
+                // Spawn initial balls with random images after both images ready
+                if (balls.length === 0) {
+                    setTimeout(() => {
+                        addBallFromEdge(canvas.width * 0.2, canvas.height * 0.45);
+                        addBallFromEdge(canvas.width * 0.75, canvas.height * 0.3);
+                        addBallFromEdge(canvas.width * 0.5, canvas.height * 0.1);
+                        addBallFromEdge(canvas.width * 0.6, canvas.height * 0.85);
+                        addBallFromEdge(canvas.width * 0.35, canvas.height * 0.7);
+                        addBallFromEdge(canvas.width * 0.85, canvas.height * 0.55);
+                        addBallFromEdge(canvas.width * 0.48, canvas.height * 0.9);
+                    }, 30);
+                }
+            }
+        };
+        
+        greenKuImage.onload = function() {
+            greenKuLoaded = true;
+            if (checkImagesReady()) {
+                imagesReady = true;
+                processPendingThrows();
+                if (balls.length === 0) {
+                    setTimeout(() => {
+                        addBallFromEdge(canvas.width * 0.2, canvas.height * 0.45);
+                        addBallFromEdge(canvas.width * 0.75, canvas.height * 0.3);
+                        addBallFromEdge(canvas.width * 0.5, canvas.height * 0.1);
+                        addBallFromEdge(canvas.width * 0.6, canvas.height * 0.85);
+                        addBallFromEdge(canvas.width * 0.35, canvas.height * 0.7);
+                        addBallFromEdge(canvas.width * 0.85, canvas.height * 0.55);
+                        addBallFromEdge(canvas.width * 0.48, canvas.height * 0.9);
+                    }, 30);
+                }
+            }
+        };
+        
+        // Error handling: if one image fails, we still try to use the other if available
+        function handleImageError(imgName) {
+            console.warn(`${imgName} not found. Using fallback visuals for that variant.`);
+            // If both images fail, set loadingError and fallback to colored circles with random colors to differentiate
+            if (!frontKuLoaded && !greenKuLoaded) {
+                loadingError = true;
+                imagesReady = true;  // allow spawning with fallback
+                processPendingThrows();
+                if (balls.length === 0) {
+                    setTimeout(() => {
+                        addBallFromEdge(canvas.width * 0.25, canvas.height * 0.5);
+                        addBallFromEdge(canvas.width * 0.7, canvas.height * 0.4);
+                        addBallFromEdge(canvas.width * 0.55, canvas.height * 0.2);
+                        addBallFromEdge(canvas.width * 0.4, canvas.height * 0.8);
+                        addBallFromEdge(canvas.width * 0.85, canvas.height * 0.65);
+                    }, 40);
+                }
+            } else if (frontKuLoaded || greenKuLoaded) {
+                // At least one image loaded, we can still assign that image to all balls as fallback
+                // but we also want random? we'll just use the available one for all new balls
+                // ensure getRandomKukiImage returns available image
+                if (!imagesReady) checkImagesReady();
+                processPendingThrows();
+            }
+        }
+        
+        frontKuImage.onerror = () => handleImageError('FrontKu.png');
+        greenKuImage.onerror = () => handleImageError('GreenKu.png');
+        
+        // In case images are already cached? trigger check
+        if (frontKuImage.complete && frontKuImage.naturalWidth > 0) frontKuLoaded = true;
+        if (greenKuImage.complete && greenKuImage.naturalWidth > 0) greenKuLoaded = true;
+        if (frontKuLoaded || greenKuLoaded) checkImagesReady();
+        
+        // start animation
+        animate();
+    })();
+</script>
+</body>
+</html>

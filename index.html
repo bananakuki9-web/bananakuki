@@ -1,0 +1,114 @@
+<html>
+<body style="background-color:black">
+<style>
+@font-face {
+  font-family: 'quicksand';
+  src: url('quicksand.ttf') format('truetype');
+}
+
+h2 {
+  text-align: center;
+  color: white;
+  font-family: 'quicksand', sans-serif;
+}
+
+h3 {
+  text-align: center;
+  color: white;
+  font-family: 'quicksand', sans-serif;
+}
+
+.newButton {
+   text-align: center;
+}
+
+.newButton button {
+   font-family: 'quicksand', sans-serif;
+   border: none;
+   border-radius: 4px;
+   background-color: #008cff;
+}
+
+.newButton button:hover {
+  transform: scale(1.05);
+}
+
+.center-img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  width: 60%;
+}
+
+.kuki-img {
+  display: block;
+  margin: 0 auto;
+  width: 100%; 
+  height: 50px; 
+  background-image: url('FrontKu.png');
+  background-repeat: repeat-x; 
+  background-size: 50px 50px;
+  background-position: 0 0;
+  animation: slideLeft 2s linear infinite;
+}
+
+.kuki-img:hover {
+  animation: slideLeft 0.5s linear infinite;
+}
+
+.thumbnail-img {
+  width: 20.5%;
+  height: auto;
+  border: 5px solid grey;
+  border-radius: 10px;
+}
+
+.thumbnail-img:hover {
+  transform: scale(1.05);
+}
+
+@keyframes slideLeft {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -100px 0;
+  }
+}
+#searchBox {
+   font-family: 'quicksand', sans-serif;
+   border: none;
+   border-radius: 4px;
+   background-color: #008fff;
+  display: block;
+  margin: 20px auto;
+  padding: 10px;
+  width: 20%;
+  font-size: 16px;
+  border-radius: 4px;
+  border: none;
+}
+#searchBox2 {
+   font-family: 'quicksand', sans-serif;
+   border: none;
+   border-radius: 4px;
+   background-color: #008fff;
+  display: block;
+  margin: 20px auto;
+  padding: 10px;
+  width: 20%;
+  font-size: 16px;
+  border-radius: 4px;
+  border: none;
+}
+</style>
+<head>
+</head>
+<body>
+<div class="newButton">
+  <button type="button" onclick="window.location.href='Home Screen.html'">
+    Click there!
+  </button>
+</div>
+</body>
+</html>
